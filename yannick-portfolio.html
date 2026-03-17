@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yannick U.L. Ouedraogo — AI Engineer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@300;400&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --red: #E30613;
+      --green: #00843B;
+      --yellow: #FFED00;
+      --bg: #F5F4F1;
+      --ink: #1A1916;
+      --muted: #7A7870;
+      --border: rgba(26, 25, 22, 0.1);
+      --font-mono: 'IBM Plex Mono', monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    #cursor {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      background: var(--ink);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width .15s, height .15s, background .15s;
+    }
+
+    #cursor-ring {
+      position: fixed;
+      width: 32px;
+      height: 32px;
+      border: 1px solid rgba(26, 25, 22, 0.28);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform .08s ease-out, width .2s, height .2s, border-color .2s;
+    }
+
+    body:hover #cursor {
+      opacity: 1;
+    }
+
+    a:hover~#cursor,
+    button:hover~#cursor {
+      width: 14px;
+      height: 14px;
+      background: var(--red);
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 48px;
+      mix-blend-mode: normal;
+    }
+
+    .nav-logo {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 300;
+      letter-spacing: .2em;
+      color: var(--ink);
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .nav-logo span {
+      color: var(--red);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 300;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color .2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    /* HERO */
+    #hero {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: flex-end;
+      padding: 0 48px 64px;
+      overflow: hidden;
+    }
+
+    #hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .hero-name {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(52px, 8vw, 112px);
+      font-weight: 800;
+      line-height: .9;
+      letter-spacing: -.03em;
+      color: var(--ink);
+    }
+
+    .hero-name .accent {
+      color: var(--red);
+    }
+
+    .hero-meta {
+      text-align: right;
+      padding-bottom: 8px;
+    }
+
+    .hero-tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 300;
+      letter-spacing: .22em;
+      color: var(--muted);
+      text-transform: uppercase;
+      line-height: 2;
+    }
+
+    .hero-tag strong {
+      color: var(--ink);
+      font-weight: 400;
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      z-index: 2;
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 48px;
+      background: linear-gradient(to bottom, var(--muted) 0%, transparent 100%);
+      animation: scrollLine 1.8s ease-in-out infinite;
+    }
+
+    @keyframes scrollLine {
+
+      0%,
+      100% {
+        transform: scaleY(1);
+        opacity: 1;
+      }
+
+      50% {
+        transform: scaleY(.5);
+        opacity: .4;
+      }
+    }
+
+    /* SECTION BASE */
+    section {
+      padding: 120px 48px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 300;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 64px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .section-label::before {
+      content: '';
+      display: inline-block;
+      width: 24px;
+      height: 1px;
+      background: var(--red);
+    }
+
+    /* ABOUT */
+    #about {
+      padding-top: 160px;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    .about-statement {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(28px, 3.5vw, 48px);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -.02em;
+    }
+
+    .about-statement .line-red {
+      color: var(--red);
+    }
+
+    .about-statement .line-green {
+      color: var(--green);
+    }
+
+    .about-right {
+      padding-top: 8px;
+    }
+
+    .about-bio {
+      font-size: 15px;
+      font-weight: 300;
+      line-height: 1.75;
+      color: #4A4840;
+      margin-bottom: 40px;
+      max-width: 480px;
+    }
+
+    .about-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+
+    .stat {
+      background: var(--bg);
+      padding: 24px 20px;
+    }
+
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .stat-num.r {
+      color: var(--red);
+    }
+
+    .stat-num.g {
+      color: var(--green);
+    }
+
+    .stat-num.y {
+      color: #C8BA00;
+    }
+
+    .stat-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 300;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* EXPERIENCE */
+    #experience {
+      border-top: 1px solid var(--border);
+    }
+
+    .exp-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .exp-item {
+      display: grid;
+      grid-template-columns: 200px 1fr 160px;
+      gap: 48px;
+      align-items: start;
+      padding: 40px 0;
+      border-bottom: 1px solid var(--border);
+      transition: background .2s;
+    }
+
+    .exp-item:hover {
+      background: rgba(26, 25, 22, .02);
+    }
+
+    .exp-period {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 300;
+      letter-spacing: .1em;
+      color: var(--muted);
+      padding-top: 4px;
+    }
+
+    .exp-role {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      letter-spacing: -.01em;
+    }
+
+    .exp-company {
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .exp-desc {
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.65;
+      color: #5A5850;
+      max-width: 540px;
+    }
+
+    .exp-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      border: 1px solid;
+      margin-top: 16px;
+    }
+
+    .exp-tag.red {
+      color: var(--red);
+      border-color: var(--red);
+    }
+
+    .exp-tag.green {
+      color: var(--green);
+      border-color: var(--green);
+    }
+
+    .exp-tag.yellow {
+      color: #8B7D00;
+      border-color: #C8BA00;
+    }
+
+    .exp-award {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 300;
+      letter-spacing: .1em;
+      color: var(--muted);
+      text-align: right;
+      padding-top: 4px;
+      line-height: 1.8;
+    }
+
+    .exp-award strong {
+      color: var(--red);
+      display: block;
+      font-weight: 400;
+    }
+
+    /* PROJECTS */
+    #projects {
+      border-top: 1px solid var(--border);
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      background: var(--border);
+    }
+
+    .project-card {
+      background: var(--bg);
+      padding: 40px 36px;
+      position: relative;
+      overflow: hidden;
+      transition: background .25s;
+      cursor: pointer;
+    }
+
+    .project-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+
+    .project-card.p-red::before {
+      background: var(--red);
+    }
+
+    .project-card.p-green::before {
+      background: var(--green);
+    }
+
+    .project-card.p-yellow::before {
+      background: var(--yellow);
+    }
+
+    .project-card:hover {
+      background: #EFEDE8;
+    }
+
+    .project-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 300;
+      letter-spacing: .2em;
+      color: var(--muted);
+      margin-bottom: 32px;
+    }
+
+    .project-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      letter-spacing: -.01em;
+    }
+
+    .project-desc {
+      font-size: 13px;
+      font-weight: 300;
+      line-height: 1.6;
+      color: #5A5850;
+      margin-bottom: 28px;
+    }
+
+    .project-tech {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tech-pill {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      background: rgba(26, 25, 22, .06);
+      color: var(--muted);
+    }
+
+    /* SKILLS */
+    #skills {
+      border-top: 1px solid var(--border);
+    }
+
+    .skills-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 64px;
+    }
+
+    .skill-group-title {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 300;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .skill-group-title.r {
+      color: var(--red);
+      border-color: var(--red);
+    }
+
+    .skill-group-title.g {
+      color: var(--green);
+      border-color: var(--green);
+    }
+
+    .skill-group-title.y {
+      color: #8B7D00;
+      border-color: #C8BA00;
+    }
+
+    .skill-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 300;
+    }
+
+    .skill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .skill-dot.r {
+      background: var(--red);
+    }
+
+    .skill-dot.g {
+      background: var(--green);
+    }
+
+    .skill-dot.y {
+      background: var(--yellow);
+    }
+
+    /* CONTACT */
+    #contact {
+      border-top: 1px solid var(--border);
+      padding-bottom: 120px;
+    }
+
+    .contact-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    .contact-headline {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(36px, 5vw, 72px);
+      font-weight: 800;
+      line-height: .95;
+      letter-spacing: -.03em;
+      margin-bottom: 32px;
+    }
+
+    .contact-headline span {
+      color: var(--red);
+    }
+
+    .contact-sub {
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.7;
+      color: #5A5850;
+      max-width: 380px;
+    }
+
+    .contact-links {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-top: 16px;
+    }
+
+    .contact-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      background: transparent;
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--ink);
+      transition: all .2s;
+    }
+
+    .contact-link:hover {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .contact-link:hover .cl-arrow {
+      color: var(--yellow);
+    }
+
+    .cl-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    .cl-value {
+      font-size: 14px;
+      font-weight: 300;
+    }
+
+    .cl-arrow {
+      font-size: 18px;
+      transition: color .2s;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 48px;
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-copy {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 300;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .footer-langs {
+      display: flex;
+      gap: 16px;
+    }
+
+    .footer-lang {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 300;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* REVEAL ANIMATION */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .7s cubic-bezier(.22, 1, .36, 1), transform .7s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* NODE DECORATION */
+    .node-deco {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    .edu-card {
+      background: var(--bg);
+      padding: 36px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: background .2s;
+    }
+
+    .edu-card:hover {
+      background: #EFEDE8;
+    }
+
+    .edu-period {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 300;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .edu-degree {
+      font-family: 'Syne', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -.01em;
+      margin-top: 4px;
+    }
+
+    .edu-school {
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--muted);
+    }
+
+    .edu-loc {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px;
+      font-weight: 300;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .edu-tag {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px;
+      font-weight: 300;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      border: 1px solid;
+    }
+
+    @media (max-width: 900px) {
+      nav {
+        padding: 20px 24px;
+      }
+
+      section {
+        padding: 80px 24px;
+      }
+
+      .about-grid,
+      .contact-inner {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .skills-layout {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      .exp-item {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .exp-award {
+        text-align: left;
+      }
+
+      .hero-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 24px;
+      }
+
+      .hero-meta {
+        text-align: left;
+      }
+
+      nav .nav-links {
+        display: none;
+      }
+
+      #education>div {
+        grid-template-columns: 1fr !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">Y<span>.</span>U<span>.</span>L Ouedraogo</a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#education">Formation</a></li>
+      <li><a href="#experience">Work</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <canvas id="hero-canvas"></canvas>
+    <div class="hero-content">
+      <h1 class="hero-name">
+        Yannick<br>
+        U.L.<br>
+        <span class="accent">Ouedraogo</span>
+      </h1>
+      <div style="display:flex; flex-direction:column; align-items:flex-end; gap:20px; padding-bottom:4px;">
+        <div
+          style="width:72px; height:72px; border-radius:50%; background:var(--ink); display:flex; align-items:center; justify-content:center; border: 2px solid var(--border); flex-shrink:0; overflow: hidden;">
+          <img src="yannick.jpg" alt="Yannick U.L. Ouedraogo" style="width: 100%; height: 100%; object-fit: cover;">
+        </div>
+        <div class="hero-meta">
+          <p class="hero-tag">AI Engineer · Telecom · Builder</p>
+          <p class="hero-tag">Master IA — <strong>BIT Burkina Faso</strong></p>
+          <p class="hero-tag">Ouagadougou <span style="color:var(--red)">●</span> 12.3647° N</p>
+        </div>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <div class="scroll-line"></div>
+      <span>scroll</span>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="section-label">About</div>
+    <div class="about-grid">
+      <div>
+        <h2 class="about-statement reveal">
+          Engineer<br>
+          <span class="line-red">at the intersection</span><br>
+          of networks,<br>
+          intelligence<br>
+          <span class="line-green">&amp; craft.</span>
+        </h2>
+      </div>
+      <div class="about-right reveal">
+        <p class="about-bio">
+          Master's candidate in Computer Science & AI at BIT, Koudougou. Telecom engineer turned AI researcher —
+          building systems that operate at the frontier of real-time speech processing, digital identity infrastructure,
+          and fintech innovation for African markets.
+        </p>
+        <p class="about-bio">
+          Lauréat du Hackathon Orange Summer Challenge 2022. Contributor to Burkina Faso's national digital
+          transformation ecosystem — WURI, ANSSIBF, and the DGTD. Jazz listener. Karate practitioner. Builder of things
+          that matter.
+        </p>
+        <div class="about-stats">
+          <div class="stat">
+            <div class="stat-num r">5+</div>
+            <div class="stat-label">Years in tech</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num g">12+</div>
+            <div class="stat-label">Technologies</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num y">3</div>
+            <div class="stat-label">Languages spoken</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section id="education"
+    style="border-top: 1px solid var(--border); padding: 120px 48px; max-width: 1400px; margin: 0 auto;">
+    <div class="section-label">Formation</div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--border);">
+      <div class="edu-card reveal">
+        <div class="edu-period">2023 — 2025</div>
+        <div class="edu-degree">Master en Informatique et Intelligence Artificielle</div>
+        <div class="edu-school">Burkina Institute of Technology (BIT)</div>
+        <div class="edu-loc">Koudougou, Burkina Faso</div>
+        <span class="edu-tag" style="color:var(--red);border-color:var(--red)">
+          Thesis: Speech-to-Text · Nestlé Partnership
+        </span>
+      </div>
+      <div class="edu-card reveal">
+        <div class="edu-period">2022 — 2023</div>
+        <div class="edu-degree">Licence Pro — Réseau et Services Télécom</div>
+        <div class="edu-school">ESMT Burkina</div>
+        <div class="edu-loc">Burkina Faso</div>
+        <span class="edu-tag" style="color:var(--green);border-color:var(--green)">
+          Réseaux · Télécom · Services
+        </span>
+      </div>
+      <div class="edu-card reveal">
+        <div class="edu-period">2020 — 2022</div>
+        <div class="edu-degree">Diplôme Technicien Supérieur — Télécom</div>
+        <div class="edu-school">ESMT Burkina</div>
+        <div class="edu-loc">Burkina Faso</div>
+        <span class="edu-tag" style="color:var(--muted);border-color:var(--border)">
+          Infrastructure · Systèmes · Protocoles
+        </span>
+      </div>
+      <div class="edu-card reveal">
+        <div class="edu-period">2020</div>
+        <div class="edu-degree">Baccalauréat Série D</div>
+        <div class="edu-school">Collège Protestant de Ouagadougou</div>
+        <div class="edu-loc">Ouagadougou, Burkina Faso</div>
+        <span class="edu-tag" style="color:var(--muted);border-color:var(--border)">
+          Sciences
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience">
+    <div class="section-label">Work Experience</div>
+    <div class="exp-list">
+
+      <div class="exp-item reveal">
+        <div class="exp-period">2023 — 2025</div>
+        <div class="exp-main">
+          <div class="exp-role">Network & Systems Technician</div>
+          <div class="exp-company">Pool WURI / ANSSIBF / Direction Générale de la Transition Digitale — Burkina Faso
+          </div>
+          <div class="exp-desc">Security, deployment, testing, design and maintenance of network and telecom systems.
+            Core contributor to Burkina Faso's national digital identity infrastructure and digital transformation
+            programs.</div>
+          <span class="exp-tag green">Digital Identity · Infra · Telecom</span>
+        </div>
+        <div class="exp-award">
+          <span>Gov. Digital Infra</span>
+        </div>
+      </div>
+
+      <div class="exp-item reveal">
+        <div class="exp-period">2023 — 2024</div>
+        <div class="exp-main">
+          <div class="exp-role">Software Developer Intern</div>
+          <div class="exp-company">Serenity S.A.R.L — Burkina Faso</div>
+          <div class="exp-desc">Development and deployment of Core Banking System applications. Engineered an SMS alert
+            system enabling real-time banking notifications for microfinance institutions across the region.</div>
+          <span class="exp-tag red">Core Banking · SMS · Fintech</span>
+        </div>
+        <div class="exp-award">
+          <strong>CBS System</strong>
+          <span>Microfinance alerts</span>
+        </div>
+      </div>
+
+      <div class="exp-item reveal">
+        <div class="exp-period">2022 — 2023</div>
+        <div class="exp-main">
+          <div class="exp-role">Network & Embedded Engineering Intern</div>
+          <div class="exp-company">Orange Digital Center — Burkina Faso</div>
+          <div class="exp-desc">Network infrastructure administration, automation tooling, and monitoring system
+            development. Led the TTS module development that won the Orange Summer Challenge Hackathon.</div>
+          <span class="exp-tag yellow">Network · Automation · Embedded</span>
+        </div>
+        <div class="exp-award">
+          <strong style="color:var(--red)">🏆 EY Prize</strong>
+          <span>Orange Summer Challenge 2022</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="section-label">Selected Projects</div>
+    <div class="projects-grid">
+
+      <div class="project-card p-yellow reveal">
+        <div class="project-num">001 / THESIS</div>
+        <div class="project-name">Speech-to-Text Engine for Multilingual Meetings</div>
+        <div class="project-desc">Real-time STT pipeline targeting noisy corporate environments — dual-engine
+          architecture (Faster-Whisper + Azure Speech), speaker diarization via pyannote, and noise reduction with
+          DeepFilterNet. Microsoft Teams integration.</div>
+        <div class="project-tech">
+          <span class="tech-pill">Python</span>
+          <span class="tech-pill">Faster-Whisper</span>
+          <span class="tech-pill">FastAPI</span>
+          <span class="tech-pill">Azure</span>
+          <span class="tech-pill">pyannote</span>
+        </div>
+      </div>
+
+      <div class="project-card p-red reveal">
+        <div class="project-num">002 / FINTECH</div>
+        <div class="project-name">SMS Banking Alert System</div>
+        <div class="project-desc">Production-grade SMS notification service integrated with Core Banking Systems for
+          microfinance institutions. Real-time transaction alerts and account notifications deployed at scale in Burkina
+          Faso.</div>
+        <div class="project-tech">
+          <span class="tech-pill">Laravel</span>
+          <span class="tech-pill">SMS Gateway</span>
+          <span class="tech-pill">CBS API</span>
+          <span class="tech-pill">PostgreSQL</span>
+        </div>
+      </div>
+
+      <div class="project-card p-green reveal">
+        <div class="project-num">003 / HACKATHON</div>
+        <div class="project-name">TTS Module — Orange Summer Challenge</div>
+        <div class="project-desc">Text-to-Speech synthesis module developed during Orange Summer Challenge. Won the EY
+          Prize — the project demonstrated practical application of voice technology for African language accessibility
+          in startup contexts.</div>
+        <div class="project-tech">
+          <span class="tech-pill">Python</span>
+          <span class="tech-pill">TTS</span>
+          <span class="tech-pill">NodeJS</span>
+          <span class="tech-pill">Audio Processing</span>
+        </div>
+      </div>
+
+      <div class="project-card p-green reveal">
+        <div class="project-num">004 / SAAS</div>
+        <div class="project-name">LoyerKap — WhatsApp Rental Management</div>
+        <div class="project-desc">WhatsApp-first SaaS for rental property management targeting francophone Africa. AI
+          agents for rent collection, OCR payment validation, and automated tenant communication via WhatsApp
+          infrastructure.</div>
+        <div class="project-tech">
+          <span class="tech-pill">Laravel</span>
+          <span class="tech-pill">WhatsApp API</span>
+          <span class="tech-pill">Claude Vision</span>
+          <span class="tech-pill">OCR</span>
+        </div>
+      </div>
+
+      <div class="project-card p-red reveal">
+        <div class="project-num">005 / GOVTECH</div>
+        <div class="project-name">Government Information Portal</div>
+        <div class="project-desc">Fullstack citizen information portal for Burkina Faso. Built with Laravel, Filament 3
+          admin panel, and Tailwind CSS v4. Read-only Blade SSR architecture optimized for low-bandwidth access.</div>
+        <div class="project-tech">
+          <span class="tech-pill">Laravel</span>
+          <span class="tech-pill">Filament 3</span>
+          <span class="tech-pill">Tailwind v4</span>
+          <span class="tech-pill">PostgreSQL</span>
+        </div>
+      </div>
+
+      <div class="project-card p-yellow reveal">
+        <div class="project-num">006 / DATA</div>
+        <div class="project-name">Credit Scoring — DataTour 2025</div>
+        <div class="project-desc">ML competition — progressed from 0.50 to 0.73+ AUC using LightGBM/CatBoost ensembles
+          with client-level feature engineering. Finalist-level performance on francophone African credit data.</div>
+        <div class="project-tech">
+          <span class="tech-pill">Python</span>
+          <span class="tech-pill">LightGBM</span>
+          <span class="tech-pill">CatBoost</span>
+          <span class="tech-pill">Feature Eng.</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <div class="section-label">Technical Stack</div>
+    <div class="skills-layout">
+      <div class="reveal">
+        <div class="skill-group-title r">Languages</div>
+        <div class="skill-item"><span>Python</span><span class="skill-dot r"></span></div>
+        <div class="skill-item"><span>JavaScript</span><span class="skill-dot r"></span></div>
+        <div class="skill-item"><span>PHP</span><span class="skill-dot r"></span></div>
+        <div class="skill-item"><span>Java</span><span class="skill-dot r"></span></div>
+        <div class="skill-item"><span>SQL</span><span class="skill-dot r"></span></div>
+        <div class="skill-item"><span>Bash</span><span class="skill-dot r"></span></div>
+      </div>
+      <div class="reveal">
+        <div class="skill-group-title g">Frameworks & Tools</div>
+        <div class="skill-item"><span>Laravel</span><span class="skill-dot g"></span></div>
+        <div class="skill-item"><span>Django / Flask</span><span class="skill-dot g"></span></div>
+        <div class="skill-item"><span>NodeJS</span><span class="skill-dot g"></span></div>
+        <div class="skill-item"><span>Docker / Kubernetes</span><span class="skill-dot g"></span></div>
+        <div class="skill-item"><span>PostgreSQL / MySQL</span><span class="skill-dot g"></span></div>
+        <div class="skill-item"><span>Git</span><span class="skill-dot g"></span></div>
+      </div>
+      <div class="reveal">
+        <div class="skill-group-title y">AI / ML / Nocode</div>
+        <div class="skill-item"><span>Faster-Whisper / Azure STT</span><span class="skill-dot y"></span></div>
+        <div class="skill-item"><span>pyannote · DeepFilterNet</span><span class="skill-dot y"></span></div>
+        <div class="skill-item"><span>LightGBM / CatBoost</span><span class="skill-dot y"></span></div>
+        <div class="skill-item"><span>FastAPI / WebSocket</span><span class="skill-dot y"></span></div>
+        <div class="skill-item"><span>Flutterflow / Glide</span><span class="skill-dot y"></span></div>
+        <div class="skill-item"><span>Make (Integromat)</span><span class="skill-dot y"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="section-label">Contact</div>
+    <div class="contact-inner">
+      <div class="reveal">
+        <h2 class="contact-headline">Let's<br>build<br><span>something.</span></h2>
+        <p class="contact-sub">Open to research collaborations, product engineering roles, and consulting for African
+          tech & fintech markets.</p>
+      </div>
+      <div class="contact-links reveal">
+        <a href="mailto:ouedraogoyannick24@gmail.com" class="contact-link">
+          <div>
+            <div class="cl-label">Email</div>
+            <div class="cl-value">ouedraogoyannick24@gmail.com</div>
+          </div>
+          <span class="cl-arrow">→</span>
+        </a>
+        <a href="https://linkedin.com/in/yannick-ouedraogo-7b5912211" target="_blank" class="contact-link">
+          <div>
+            <div class="cl-label">LinkedIn</div>
+            <div class="cl-value">yannick-ouedraogo-7b5912211</div>
+          </div>
+          <span class="cl-arrow">→</span>
+        </a>
+        <a href="https://github.com/LEVI226" target="_blank" class="contact-link">
+          <div>
+            <div class="cl-label">GitHub</div>
+            <div class="cl-value">github.com/LEVI226</div>
+          </div>
+          <span class="cl-arrow">→</span>
+        </a>
+        <a href="tel:+22670859988" class="contact-link">
+          <div>
+            <div class="cl-label">Mobile</div>
+            <div class="cl-value">+226 70 85 99 88</div>
+          </div>
+          <span class="cl-arrow">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="footer-copy">© 2025 Yannick U.L. Ouedraogo</span>
+    <div class="footer-langs">
+      <span class="footer-lang" style="color:var(--red)">FR</span>
+      <span class="footer-lang">EN</span>
+      <span class="footer-lang" style="color:var(--green)">Mooré</span>
+    </div>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cur = document.getElementById('cursor');
+    const ring = document.getElementById('cursor-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    function animCursor() {
+      cur.style.left = mx + 'px'; cur.style.top = my + 'px';
+      rx += (mx - rx) * .12; ry += (my - ry) * .12;
+      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      requestAnimationFrame(animCursor);
+    }
+    animCursor();
+    document.querySelectorAll('a, button, .project-card').forEach(el => {
+      el.addEventListener('mouseenter', () => { ring.style.width = '48px'; ring.style.height = '48px'; ring.style.borderColor = 'rgba(227,6,19,.4)'; });
+      el.addEventListener('mouseleave', () => { ring.style.width = '32px'; ring.style.height = '32px'; ring.style.borderColor = 'rgba(26,25,22,.28)'; });
+    });
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -60px 0px' });
+    reveals.forEach(r => obs.observe(r));
+
+    // Hero Canvas — Chromatic Nodes
+    (function () {
+      const cv = document.getElementById('hero-canvas');
+      const ctx = cv.getContext('2d');
+      const CR = '#E30613', CG = '#00843B', CY = '#FFED00', BG = '#F5F4F1';
+
+      function resize() {
+        cv.width = window.innerWidth;
+        cv.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      function mkN(ox, oy, sp, n, col, fb) {
+        return Array.from({ length: n }, () => {
+          const a = Math.random() * Math.PI * 2, d = Math.pow(Math.random(), .55) * sp;
+          const sz = .8 + Math.random() * 3.6;
+          return {
+            x: ox + Math.cos(a) * d * 1.15, y: oy + Math.sin(a) * d * .85,
+            br: sz, r: sz, f: fb * (.5 + Math.random() * .9), am: sz * .2, ph: Math.random() * Math.PI * 2, op: .6 + Math.random() * .38, c: col
+          };
+        });
+      }
+
+      let W, H, YCX, YCY, GCX, GCY;
+      function setPositions() {
+        W = cv.width; H = cv.height;
+        YCX = W * .62; YCY = H * .28;
+        GCX = W * .22; GCY = H * .68;
+      }
+      setPositions();
+      window.addEventListener('resize', setPositions);
+
+      let yN, gN, rN, iN, all;
+      function buildNodes() {
+        yN = [...mkN(YCX, YCY, W * .1, 42, CY, .9),
+        { x: YCX, y: YCY, br: 6, r: 6, f: .7, am: 1.2, ph: 0, op: 1, c: CY },
+        { x: YCX - 28, y: YCY + 19, br: 4, r: 4, f: 1.0, am: .8, ph: 1.3, op: .95, c: CY },
+        { x: YCX + 32, y: YCY - 18, br: 3.2, r: 3.2, f: .85, am: .6, ph: 2.1, op: .9, c: CY }];
+        gN = [...mkN(GCX, GCY, W * .09, 26, CG, .52),
+        { x: GCX, y: GCY, br: 5, r: 5, f: .5, am: 1, ph: .5, op: 1, c: CG },
+        { x: GCX + 22, y: GCY - 24, br: 3.2, r: 3.2, f: .6, am: .7, ph: 1.8, op: .9, c: CG }];
+        rN = Array.from({ length: 16 }, (_, i) => {
+          const t = i / 15, sz = .8 + Math.random() * 2.2;
+          return {
+            x: W * .08 + t * W * .84 + (Math.random() - .5) * W * .06,
+            y: H * .08 + t * H * .84 + (Math.random() - .5) * H * .04,
+            br: sz, r: sz, f: 1.4 + Math.random() * .9, am: sz * .35, ph: Math.random() * Math.PI * 2, op: .45 + Math.random() * .4, c: CR
+          };
+        });
+        iN = [
+          { x: W * .06, y: H * .35, br: 1.5, r: 1.5, f: .4, am: .3, ph: .8, op: .3, c: CG },
+          { x: W * .9, y: H * .75, br: 1.2, r: 1.2, f: .35, am: .25, ph: 2.2, op: .28, c: CY },
+          { x: W * .5, y: H * .88, br: 1.3, r: 1.3, f: .5, am: .3, ph: 1.5, op: .28, c: CR },
+          { x: W * .86, y: H * .18, br: 1.4, r: 1.4, f: .45, am: .28, ph: 3.1, op: .3, c: CY },
+          { x: W * .3, y: H * .1, br: 1.1, r: 1.1, f: .38, am: .22, ph: .3, op: .24, c: CG }];
+        all = [...yN, ...gN, ...rN, ...iN];
+      }
+      buildNodes();
+      window.addEventListener('resize', buildNodes);
+
+      function ln(x1, y1, x2, y2, col, al, lw) {
+        ctx.globalAlpha = al; ctx.strokeStyle = col; ctx.lineWidth = lw;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.globalAlpha = 1;
+      }
+      function qc(x1, y1, cpx, cpy, x2, y2, col, al, lw) {
+        ctx.globalAlpha = al; ctx.strokeStyle = col; ctx.lineWidth = lw;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(cpx, cpy, x2, y2); ctx.stroke(); ctx.globalAlpha = 1;
+      }
+      function qpt(x1, y1, cpx, cpy, x2, y2, t) {
+        const m = 1 - t; return { x: m * m * x1 + 2 * m * t * cpx + t * t * x2, y: m * m * y1 + 2 * m * t * cpy + t * t * y2 };
+      }
+
+      let spT = 0, spGo = false, spCl = -5;
+
+      // Mouse parallax
+      let mx2 = 0, my2 = 0;
+      document.addEventListener('mousemove', e => { mx2 = (e.clientX / window.innerWidth - .5) * .03; my2 = (e.clientY / window.innerHeight - .5) * .03; });
+
+      function frame(ts) {
+        requestAnimationFrame(frame);
+        const t = ts / 1000;
+        W = cv.width; H = cv.height;
+
+        ctx.clearRect(0, 0, W, H);
+
+        // Subtle grid
+        ctx.globalAlpha = .015; ctx.strokeStyle = '#807d6c'; ctx.lineWidth = .5;
+        for (let x = 0; x <= W; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+        for (let y = 0; y <= H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+        ctx.globalAlpha = 1;
+
+        // Sweeping arcs
+        qc(0, H * .48, W * .5, H * .04, W, H * .52, CG, .028, .6);
+        qc(0, H * .52, W * .5, H * .08, W, H * .56, CG, .015, .4);
+        qc(YCX, YCY, W * .46, H * .48, GCX, GCY, CY, .042, .5);
+        qc(W * .1, H * .08, W * .57, H * .38, W * .92, H * .88, CR, .032, .44);
+
+        // Inner connections
+        for (let i = 0; i < yN.length; i++)for (let j = i + 1; j < yN.length; j++) {
+          const a = yN[i], b = yN[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < 72) ln(a.x, a.y, b.x, b.y, CY, (1 - d / 72) * .14, .35);
+        }
+        for (let i = 0; i < gN.length; i++)for (let j = i + 1; j < gN.length; j++) {
+          const a = gN[i], b = gN[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < 82) ln(a.x, a.y, b.x, b.y, CG, (1 - d / 82) * .11, .3);
+        }
+        for (let i = 0; i < rN.length - 1; i++) {
+          const a = rN[i], b = rN[i + 1], d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < W * .22) ln(a.x, a.y, b.x, b.y, CR, .042, .33);
+        }
+
+        // Crosshairs
+        [[YCX, YCY, CY], [GCX, GCY, CG]].forEach(([x, y, c]) => {
+          ctx.globalAlpha = .07; ctx.strokeStyle = c; ctx.lineWidth = .5;
+          ctx.beginPath(); ctx.moveTo(x - 13, y); ctx.lineTo(x + 13, y); ctx.moveTo(x, y - 13); ctx.lineTo(x, y + 13); ctx.stroke();
+          ctx.globalAlpha = .05; ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.stroke();
+          ctx.globalAlpha = .025; ctx.beginPath(); ctx.arc(x, y, 20, 0, Math.PI * 2); ctx.stroke();
+          ctx.globalAlpha = 1;
+        });
+
+        // All nodes with parallax
+        all.forEach(n => {
+          n.r = n.br + Math.sin(t * n.f + n.ph) * n.am;
+          const px = n.x + (n.x - W / 2) * mx2, py = n.y + (n.y - H / 2) * my2;
+          ctx.globalAlpha = n.op; ctx.beginPath(); ctx.arc(px, py, Math.max(.4, n.r), 0, Math.PI * 2);
+          ctx.fillStyle = n.c; ctx.fill(); ctx.globalAlpha = 1;
+        });
+
+        // Spark
+        spCl += .014;
+        if (!spGo && spCl > 5) { spGo = true; spT = 0; spCl = 0; }
+        if (spGo) {
+          spT += .006;
+          if (spT >= 1) spGo = false;
+          else {
+            const CPX = W * .46, CPY = H * .48;
+            for (let i = 0; i < 9; i++) {
+              const tt = spT - i * .01;
+              if (tt > 0) {
+                const p = qpt(YCX, YCY, CPX, CPY, GCX, GCY, tt);
+                ctx.globalAlpha = (1 - i / 9) * .55; ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(.2, 3.2 - i * .32), 0, Math.PI * 2);
+                ctx.fillStyle = CY; ctx.fill();
+              }
+            }
+            ctx.globalAlpha = 1;
+          }
+        }
+      }
+      frame(0);
+    })();
+
+    // Smooth nav hide/show
+    let lastY = 0;
+    window.addEventListener('scroll', () => {
+      const nav = document.querySelector('nav');
+      const cur = window.scrollY;
+      nav.style.transform = cur > 80 && cur > lastY ? 'translateY(-100%)' : 'translateY(0)';
+      nav.style.transition = 'transform .4s cubic-bezier(.22,1,.36,1)';
+      lastY = cur;
+    });
+  </script>
+</body>
+
+</html>
